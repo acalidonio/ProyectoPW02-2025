@@ -4,14 +4,16 @@ import { checkJwt, isAdmin } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
-// --- Ruta Pública ---
-// GET /api/proyectos (Cualquiera puede ver los proyectos del muro)
+// Publico
+// GET /api/proyectos
 router.get('/', getProyectos);
 
-// --- Rutas de Admin ---
-// Para crear, actualizar o eliminar, debe ser un admin verificado
+// Admin
+// POST /api/proyectos 
 router.post('/', [checkJwt, isAdmin], createProyecto);
+// PUT /api/proyectos/:id
 router.put('/:id', [checkJwt, isAdmin], updateProyecto);
+// DELETE /api/proyectos/:id
 router.delete('/:id', [checkJwt, isAdmin], deleteProyecto);
 
 export default router;

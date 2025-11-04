@@ -9,18 +9,16 @@ import { checkJwt, isAdmin } from '../middlewares/auth.middleware.js';
 
 const router = express.Router();
 
-// --- Ruta de Estudiante ---
-// POST /api/aplicaciones (Estudiante aplica a proyecto)
+// Usuario (estudiante)
+// POST /api/aplicaciones
 router.post('/', checkJwt, createAplicacion);
-
-// GET /api/aplicaciones/mis-aplicaciones (Estudiante ve sus aplicaciones)
+// GET /api/aplicaciones/mis-aplicaciones
 router.get('/mis-aplicaciones', checkJwt, getMisAplicaciones);
 
-// --- Rutas de Admin ---
-// GET /api/aplicaciones/proyecto/:id (Admin ve aplicantes de un proyecto)
+// Admin
+// GET /api/aplicaciones/proyecto/:id
 router.get('/proyecto/:id', [checkJwt, isAdmin], getAplicacionesPorProyecto);
-
-// PUT /api/aplicaciones/:id (Admin aprueba/rechaza)
+// PUT /api/aplicaciones/:id
 router.put('/:id', [checkJwt, isAdmin], updateEstadoAplicacion);
 
 export default router;

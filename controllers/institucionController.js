@@ -1,27 +1,28 @@
 import Institucion from "../models/Institucion.js";
 
-/**
- * @name createInstitucion
- * @description Admin crea una nueva institución
- * @route POST /api/instituciones
- * @access Privado (Admin)
- */
 export const createInstitucion = async (req, res) => {
   try {
-    const { nombre } = req.body;
-
-    let institucion = await Institucion.findOne({ nombre });
+    const { nombre, direccion, correo, telefono} = req.body;
+    // console.log('Datos recibidos para crear institución:', { nombre, direccion, correo, telefono });
+    // Verificar si la institución ya existe
+    const institucion = await Institucion.findOne({ nombre });
     if (institucion) {
       return res
         .status(400)
         .json({ msg: "La institución con ese nombre ya existe." });
     }
 
-    institucion = new Institucion(req.body);
-    await institucion.save();
+    // Crear la institución
+    const proyecto = new Institucion({
+      nombre,
+      direccion,
+      correo,
+      telefono
+    });
+    await proyecto.save();
     res
       .status(201)
-      .json({ msg: "Institución creada exitosamente", data: institucion });
+      .json({ msg: "Institución creada exitosamente", data: proyecto });
   } catch (error) {
     console.error(error);
     res
@@ -30,12 +31,6 @@ export const createInstitucion = async (req, res) => {
   }
 };
 
-/**
- * @name getInstituciones
- * @description Obtiene todas las instituciones
- * @route GET /api/instituciones
- * @access Privado (Admin) - O puede ser público si los estudiantes necesitan filtrar por ellas
- */
 export const getInstituciones = async (req, res) => {
   try {
     const instituciones = await Institucion.find();
@@ -46,17 +41,12 @@ export const getInstituciones = async (req, res) => {
   }
 };
 
-/**
- * @name updateInstitucion
- * @description Admin actualiza una institución
- * @route PUT /api/instituciones/:id
- * @access Privado (Admin)
- */
 export const updateInstitucion = async (req, res) => {
   try {
     const { id } = req.params;
     const { nombre, direccion, correo, telefono } = req.body;
 
+    // Verificar si la institución existe
     let institucion = await Institucion.findById(id);
     if (!institucion) {
       return res.status(404).json({ msg: "Institución no encontrada." });
@@ -78,4 +68,4 @@ export const updateInstitucion = async (req, res) => {
   }
 };
 
-// Puedes añadir deleteInstitucion si es necesario
+//TODO delete institucion

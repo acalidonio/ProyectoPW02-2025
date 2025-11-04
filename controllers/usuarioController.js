@@ -1,6 +1,7 @@
 import Usuario from "../models/Usuario.js";
+import jwt from "jsonwebtoken";
 
-// Registrar Usuario
+// TODO revisar esto
 const registrarUsuario = async (req, res) => {
   const { nombre, correo, contraseña, rol } = req.body;
 
@@ -23,22 +24,23 @@ const registrarUsuario = async (req, res) => {
   }
 };
 
-// Login
 const loginUsuario = async (req, res) => {
   const { correo, contraseña } = req.body;
 
   try {
-    const usuario = await Usuario.findOne({ correo });
+    // Verificar si el usuario existe
+    const usuario = await Usuario.findOne({ correo }).select("+contraseña");
     if (!usuario) {
       return res.status(404).json({ msg: "Usuario no encontrado." });
     }
 
+    // Verificar la contraseña
     const passwordCorrecto = await usuario.comprobarContraseña(contraseña);
-
     if (!passwordCorrecto) {
       return res.status(401).json({ msg: "Contraseña incorrecta." });
     }
-
+  
+    // Crear y firmar el JWT
     const payload = {
       id: usuario._id,
       nombre: usuario.nombre,
@@ -66,11 +68,8 @@ const loginUsuario = async (req, res) => {
   }
 };
 
-// AÑADIR: Controlador para la ruta de perfil
 const getPerfil = async (req, res) => {
   try {
-    // req.usuario fue inyectado por el middleware checkJwt
-    // No necesitamos buscarlo de nuevo, solo devolverlo
     res.status(200).json(req.usuario);
   } catch (error) {
     console.error(error);

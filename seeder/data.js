@@ -1,5 +1,5 @@
 // Contraseñas para todos los usuarios: "123456"
-// El modelo se encargará de hashearlas
+// El modelo las hashea
 
 export const usuarios = [
   {

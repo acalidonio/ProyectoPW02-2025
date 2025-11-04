@@ -12,13 +12,11 @@ const proyectoSchema = new mongoose.Schema(
       required: true,
       trim: true,
     },
-    // Relación con la Institución que ofrece
     institucion: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Institucion",
       required: true,
     },
-    // Relación con el Admin que lo publicó
     publicadoPor: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Usuario",

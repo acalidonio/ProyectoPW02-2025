@@ -1,17 +1,11 @@
 import Proyecto from "../models/Proyecto.js";
 import Institucion from "../models/Institucion.js";
 
-/**
- * @name createProyecto
- * @description Admin crea un nuevo proyecto/oportunidad
- * @route POST /api/proyectos
- * @access Privado (Admin)
- */
 export const createProyecto = async (req, res) => {
   try {
     const { titulo, descripcion, institucionId } = req.body;
 
-    // 1. Validar que la institución (por ID) exista
+    // Verificar que la institución exista
     const institucion = await Institucion.findById(institucionId);
     if (!institucion) {
       return res
@@ -19,15 +13,14 @@ export const createProyecto = async (req, res) => {
         .json({ msg: "La institución especificada no existe." });
     }
 
-    // 2. Crear el proyecto
+    // Se crea el proyecto
     const proyecto = new Proyecto({
       titulo,
       descripcion,
       institucion: institucionId,
-      publicadoPor: req.usuario.id, // `req.usuario` es inyectado por el middleware `checkJwt`
+      publicadoPor: req.usuario.id, // lo obtenemos del token
     });
 
-    // 3. Guardar en BD
     await proyecto.save();
 
     res
@@ -39,18 +32,11 @@ export const createProyecto = async (req, res) => {
   }
 };
 
-/**
- * @name getProyectos
- * @description Obtiene todos los proyectos (para el muro)
- * @route GET /api/proyectos
- * @access Público
- */
 export const getProyectos = async (req, res) => {
   try {
-    // .populate() "cruza" la data de las colecciones referenciadas
     const proyectos = await Proyecto.find({ activo: true })
-      .populate("institucion", "nombre correo telefono") // Trae solo estos campos de Institucion
-      .populate("publicadoPor", "nombre correo"); // Trae nombre y correo del admin que publicó
+      .populate("institucion", "nombre correo telefono")
+      .populate("publicadoPor", "nombre");
 
     res.status(200).json(proyectos);
   } catch (error) {
@@ -59,17 +45,12 @@ export const getProyectos = async (req, res) => {
   }
 };
 
-/**
- * @name updateProyecto
- * @description Admin actualiza un proyecto
- * @route PUT /api/proyectos/:id
- * @access Privado (Admin)
- */
 export const updateProyecto = async (req, res) => {
   try {
     const { id } = req.params;
     const { titulo, descripcion, institucionId, activo } = req.body;
 
+    // Verificar si el proyecto existe
     let proyecto = await Proyecto.findById(id);
     if (!proyecto) {
       return res.status(404).json({ msg: "Proyecto no encontrado." });
@@ -78,11 +59,12 @@ export const updateProyecto = async (req, res) => {
     // Actualizar campos si vienen en el body
     proyecto.titulo = titulo || proyecto.titulo;
     proyecto.descripcion = descripcion || proyecto.descripcion;
-    // Permite marcar como activo/inactivo
+    // Marca como activo/inactivo
     if (activo !== undefined) {
       proyecto.activo = activo;
     }
 
+    // Verificar que existe la institución si se proporciona una nueva
     if (institucionId) {
       const institucion = await Institucion.findById(institucionId);
       if (!institucion) {
@@ -103,26 +85,19 @@ export const updateProyecto = async (req, res) => {
   }
 };
 
-/**
- * @name deleteProyecto
- * @description Admin "elimina" un proyecto (lo marca como inactivo)
- * @route DELETE /api/proyectos/:id
- * @access Privado (Admin)
- */
 export const deleteProyecto = async (req, res) => {
   try {
     const { id } = req.params;
+
+    // Verificar si el proyecto existe
     const proyecto = await Proyecto.findById(id);
     if (!proyecto) {
       return res.status(404).json({ msg: "Proyecto no encontrado." });
     }
 
-    // Soft delete: En lugar de borrar, lo marcamos como inactivo
+    // Marcar como inactivo en vez de borrarlo completamente
     proyecto.activo = false;
     await proyecto.save();
-
-    // Si quisieras borrado físico (no recomendado):
-    // await Proyecto.findByIdAndDelete(id);
 
     res.status(200).json({ msg: "Proyecto marcado como inactivo." });
   } catch (error) {

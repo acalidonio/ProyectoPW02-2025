@@ -17,22 +17,22 @@ const importData = async () => {
 
     console.log('Datos previos eliminados...');
 
-    // ---- 2. INSERTAR USUARIOS E INSTITUCIONES ----
+    // Insertar (todos son datos quemados)
     const createdUsers = await Usuario.create(usuarios);
     const createdInstituciones = await Institucion.insertMany(instituciones);
 
-    // ---- 3. OBTENER IDs PARA LAS RELACIONES ----
-    // Obtenemos el ID del admin (el primer usuario en data.js)
+    // Id del admin
     const adminUser = createdUsers.find(u => u.rol === 'admin')._id;
-    // Obtenemos los IDs de los estudiantes
+    // Ids de los estudiantes
     const studentUser1 = createdUsers.find(u => u.correo === 'juan@uca.edu.sv')._id;
     const studentUser2 = createdUsers.find(u => u.correo === 'pedro@uca.edu.sv')._id;
-
-    // Obtenemos los IDs de las instituciones
+    // Ids de instituciones
     const inst1 = createdInstituciones[0]._id;
     const inst2 = createdInstituciones[1]._id;
+    const inst3 = createdInstituciones[2]._id;
+    //?console.log('ID de instituciones:', inst1, inst2, inst3);
 
-    // ---- 4. CREAR DATOS DE PROYECTOS (dependientes) ----
+    // Datos de proyectos
     const proyectos = [
       {
         titulo: "Colecta Nacional Cruz Roja",
@@ -49,13 +49,14 @@ const importData = async () => {
       {
         titulo: "Construcción de Viviendas Techo",
         descripcion: "Participa en la construcción de viviendas de emergencia en comunidades vulnerables.",
-        institucion: createdInstituciones[2]._id,
+        institucion: inst3,
         publicadoPor: adminUser,
       },
     ];
 
     const createdProyectos = await Proyecto.insertMany(proyectos);
 
+    // Datos de aplicaciones
     const aplicaciones = [
       {
         proyecto: createdProyectos[0]._id, // Juan aplica a Cruz Roja
@@ -94,35 +95,28 @@ const deleteData = async () => {
     await Institucion.deleteMany();
     await Usuario.deleteMany();
 
-    console.log('---------------------------------');
-    console.log('¡Datos eliminados exitosamente! ❌');
-    console.log('---------------------------------');
+    console.log('Todos los datos han sido eliminados.');
   } catch (error) {
     console.error(`Error al eliminar datos: ${error.message}`);
     throw error;
   }
 };
 
-// ---- NUEVA FUNCIÓN PRINCIPAL ----
 const main = async () => {
   try {
-    // 1. Conectar a la BD y ESPERAR a que termine
     await conectarDB();
 
-    // 2. Revisar argumentos y ejecutar la función correcta
+    // Se escoge acción según argumento del cmd
     if (process.argv[2] === '-d') {
       await deleteData();
     } else {
       await importData();
     }
 
-    // 3. Salir exitosamente SOLO después de que todo termine
-    console.log('Script finalizado. Desconectando de MongoDB...');
-    await mongoose.disconnect(); // Buena práctica
+    await mongoose.disconnect();
     process.exit(0);
 
   } catch (error) {
-    // 4. Salir con error si algo falló
     console.error(`Error en el script seeder: ${error.message}`);
     process.exit(1);
   }

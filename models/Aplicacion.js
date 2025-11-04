@@ -2,13 +2,11 @@ import mongoose from "mongoose";
 
 const aplicacionSchema = new mongoose.Schema(
   {
-    // Relación con el Proyecto al que se aplica
     proyecto: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Proyecto",
       required: true,
     },
-    // Relación con el Estudiante que aplica
     estudiante: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Usuario",
